@@ -23,6 +23,20 @@ export async function autorizado(request, env) {
 }
 export const noAutorizado = () => json({ error: "Contraseña incorrecta o sesión vencida." }, 401);
 
+// Fecha de hoy en Colombia (UTC-5), formato AAAA-MM-DD
+export const hoyCO = () => new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
+export async function leerPromos(env) { return (await env.TIENDA.get("promos", "json")) || []; }
+// Mayor descuento vigente para un producto
+export function descuentoPara(p, promos, hoy = hoyCO()) {
+  let d = 0;
+  for (const x of promos || []) {
+    if (x.desde && hoy < x.desde) continue;
+    if (x.hasta && hoy > x.hasta) continue;
+    const aplica = x.alcance === "general" || (x.alcance === "categorias" && (x.categorias || []).includes(p.categoria)) || (x.alcance === "productos" && (x.productos || []).includes(p.id));
+    if (aplica) d = Math.max(d, Number(x.porcentaje) || 0);
+  }
+  return d;
+}
 export async function leerProductos(env) { return (await env.TIENDA.get("productos", "json")) || []; }
 export async function guardarProductos(env, l) { await env.TIENDA.put("productos", JSON.stringify(l)); }
 
@@ -38,7 +52,6 @@ export function limpiarProducto(p) {
     categoria: texto(p.categoria, 60),
     precio: opciones.length ? Math.min(...opciones.map(o => o.precio)) : numero(p.precio),
     precioAntes: numero(p.precioAntes) || 0,
-    descuento: Math.min(90, Math.max(0, Math.round(Number(p.descuento) || 0))),
     descripcion: texto(p.descripcion, 2000),
     incluye: (Array.isArray(p.incluye) ? p.incluye : String(p.incluye || "").split("\n")).map(x => texto(x, 120)).filter(Boolean).slice(0, 30),
     opciones,
@@ -61,8 +74,7 @@ export const AJUSTES_BASE = {
   nequi: "",
   nequiTitular: "",
   transferencia: "",
-  descuentos: {},
-  categorias: ["Desayunos sorpresa", "Anchetas", "Arreglos y flores", "Cajas sorpresa", "Globos", "Personalizados"],
+  categorias: ["Desayunos sorpresa", "Anchetas", "Arreglos y flores", "Cajas sorpresa", "Globos", "Personalizados", "Gorras", "Otros"],
 };
 export function limpiarAjustes(a) {
   const cats = (Array.isArray(a.categorias) ? a.categorias : String(a.categorias || "").split("\n")).map(x => texto(x, 60)).filter(Boolean);
@@ -77,8 +89,7 @@ export function limpiarAjustes(a) {
     nequi: texto(a.nequi, 30),
     nequiTitular: texto(a.nequiTitular, 80),
     transferencia: String(a.transferencia ?? "").replace(/\r/g, "").trim().slice(0, 600),
-    descuentos: Object.fromEntries(Object.entries(a.descuentos && typeof a.descuentos === "object" ? a.descuentos : {})
-      .map(([k, v]) => [texto(k, 60), Math.min(90, Math.max(0, Math.round(Number(v) || 0)))]).filter(([k, v]) => k && v > 0).slice(0, 30)),
+    v2: true,
     categorias: [...new Set(cats)].slice(0, 20).length ? [...new Set(cats)].slice(0, 20) : AJUSTES_BASE.categorias,
   };
 }
