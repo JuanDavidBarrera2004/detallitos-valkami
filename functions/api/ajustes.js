@@ -4,7 +4,11 @@ import { json, sinAlmacen, autorizado, noAutorizado, AJUSTES_BASE, limpiarAjuste
 export async function onRequestGet({ env }) {
   if (!env.TIENDA) return json(AJUSTES_BASE);
   const a = (await env.TIENDA.get("ajustes", "json")) || {};
-  return json({ ...AJUSTES_BASE, ...a }, 200, { "Cache-Control": "public, max-age=30" });
+  const r = { ...AJUSTES_BASE, ...a };
+  // Ajustes guardados antes de existir "Gorras" y "Otros": se agregan una vez (al volver a guardar quedan fijos)
+  if (!a.v2 && Array.isArray(r.categorias)) for (const c of ["Gorras", "Otros"]) if (!r.categorias.includes(c)) r.categorias = [...r.categorias, c];
+  delete r.descuentos;
+  return json(r, 200, { "Cache-Control": "public, max-age=30" });
 }
 
 export async function onRequestPut({ env, request }) {

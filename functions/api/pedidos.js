@@ -1,5 +1,5 @@
 // /api/pedidos — la tienda guarda cada pedido; el panel los lista y cambia su estado
-import { json, sinAlmacen, autorizado, noAutorizado, leerProductos, AJUSTES_BASE } from "../lib/comun.js";
+import { json, sinAlmacen, autorizado, noAutorizado, leerProductos, leerPromos, descuentoPara, hoyCO, AJUSTES_BASE } from "../lib/comun.js";
 
 const ESTADOS = ["nuevo", "confirmado", "preparando", "entregado", "cancelado"];
 const t = (v, max = 200) => String(v ?? "").trim().slice(0, max);
@@ -15,8 +15,9 @@ export async function onRequestPost({ env, request }) {
   // Los precios se toman del catálogo guardado (con sus descuentos), no de lo que envía el navegador
   const catalogo = await leerProductos(env);
   const aj = { ...AJUSTES_BASE, ...((await env.TIENDA.get("ajustes", "json")) || {}) };
+  const promos = await leerPromos(env), hoy = hoyCO();
   const conDescuento = (p, base) => {
-    const d = Math.max(Number(p.descuento) || 0, Number((aj.descuentos || {})[p.categoria]) || 0);
+    const d = descuentoPara(p, promos, hoy);
     return d > 0 ? Math.round((base * (1 - d / 100)) / 100) * 100 : base;
   };
   const lineas = [];
