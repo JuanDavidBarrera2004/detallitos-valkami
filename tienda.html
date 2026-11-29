@@ -62,27 +62,32 @@
 </footer>
 <script>document.getElementById("anio").textContent=new Date().getFullYear()</script>
 <script type="module">
-import { iniciar, productos, pintarRejilla, precioDe, slug, esc, $ } from "/tienda.js";
+import { iniciar, productos, pintarRejilla, precioDe, descuentoDe, slug, esc, $ } from "/tienda.js";
 const aj = await iniciar();
 const l = await productos();
 const qs = new URLSearchParams(location.search);
 const cats = [...new Set([...aj.categorias, ...l.map(p => p.categoria).filter(Boolean)])];
-let cat = cats.find(c => slug(c) === qs.get("cat")) || "";
+const hayOfertas = l.some(p => descuentoDe(p) > 0 || (p.precioAntes && Number(p.precioAntes) > precioDe(p)));
+const OFERTAS = "__ofertas";
+let cat = qs.has("ofertas") && hayOfertas ? OFERTAS : cats.find(c => slug(c) === qs.get("cat")) || "";
 function chips() {
-  $("#chips").innerHTML = [["", "Todos"], ...cats.map(c => [c, c])].map(([v, t]) => `<button class="chip${v === cat ? " activo" : ""}" data-c="${esc(v)}">${esc(t)}</button>`).join("");
+  const lista = [["", "Todos"], ...(hayOfertas ? [[OFERTAS, "% Ofertas"]] : []), ...cats.map(c => [c, c])];
+  $("#chips").innerHTML = lista.map(([v, t]) => `<button class="chip${v === cat ? " activo" : ""}${v === OFERTAS ? " chip-oferta" : ""}" data-c="${esc(v)}">${esc(t)}</button>`).join("");
 }
+const esOferta = p => descuentoDe(p) > 0 || (p.precioAntes && Number(p.precioAntes) > precioDe(p));
 function pintar() {
   const q = slug($("#buscar").value);
-  let r = l.filter(p => (!cat || p.categoria === cat) && (!q || slug(p.nombre + " " + (p.descripcion || "") + " " + p.categoria).includes(q)));
+  let r = l.filter(p => (!cat || (cat === OFERTAS ? esOferta(p) : p.categoria === cat)) && (!q || slug(p.nombre + " " + (p.descripcion || "") + " " + p.categoria).includes(q)));
   const o = $("#orden").value;
   if (o) r = [...r].sort((a, b) => (precioDe(a) - precioDe(b)) * (o === "menor" ? 1 : -1));
-  $("#titulo").textContent = cat || "Todos los detalles";
-  document.title = (cat || "Detalles y regalos") + " | Detallitos Valkami";
+  const nom = cat === OFERTAS ? "Ofertas" : cat;
+  $("#titulo").textContent = nom || "Todos los detalles";
+  document.title = (nom || "Detalles y regalos") + " | Detallitos Valkami";
   $("#conteo").textContent = r.length + (r.length === 1 ? " detalle" : " detalles");
   pintarRejilla($("#grilla"), r, q ? "No encontramos detalles con esa búsqueda. Escríbenos y te ayudamos a armarlo." : "Muy pronto tendremos detalles en esta categoría.");
 }
 $("#chips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; cat = b.dataset.c;
-  history.replaceState(null, "", "/tienda.html" + (cat ? "?cat=" + slug(cat) : "")); chips(); pintar(); };
+  history.replaceState(null, "", "/tienda.html" + (cat === OFERTAS ? "?ofertas=1" : cat ? "?cat=" + slug(cat) : "")); chips(); pintar(); };
 $("#buscar").oninput = pintar; $("#orden").onchange = pintar;
 chips(); pintar();
 </script>

@@ -97,6 +97,9 @@ body{background:var(--crema)}
 .res-a .estr{color:var(--oro);font-size:18px;letter-spacing:2px}
 .res-a p{font-size:15px}
 .res-a .bts{display:flex;gap:6px;flex-wrap:wrap}
+.dtos-cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.dtos-cat label{flex-direction:row!important;align-items:center;justify-content:space-between;gap:10px!important;background:var(--marfil);border:1px solid var(--linea);border-radius:12px;padding:8px 12px}
+.dtos-cat input{width:80px!important;text-align:right}
 .tab .cuenta{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--oro);color:var(--noche);font-size:11px;margin-left:6px}
 .tab .cuenta:empty{display:none}
 @media(max-width:640px){.fila-p{grid-template-columns:54px 1fr}.fila-p .bts{grid-column:1/-1}.fila-p .bts .bt{flex:1}.caja-blanca{padding:20px}}
@@ -171,7 +174,10 @@ body{background:var(--crema)}
         <label>Número Nequi / Daviplata<input name="nequi" maxlength="30" inputmode="numeric" autocomplete="off"></label>
         <label>A nombre de (opcional)<input name="nequiTitular" maxlength="80" autocomplete="off"></label>
         <label class="ancho">Datos para transferencia<textarea name="transferencia" rows="4" maxlength="600" autocomplete="off" placeholder="Banco, tipo de cuenta, número y a nombre de quién"></textarea></label>
-        <label class="ancho">Categorías (una por línea)<textarea name="categorias" rows="7"></textarea><span class="nota">Aparecen en el inicio como "ocasiones" y como filtros del catálogo.</span></label>
+        <label class="ancho">Categorías (una por línea)<textarea name="categorias" rows="7"></textarea><span class="nota">Aparecen en el inicio como "ocasiones" y como filtros del catálogo. Ej: agrega "Gorras" en una línea nueva.</span></label>
+        <div class="ancho"><h3 style="font-size:24px;color:var(--ciruela);margin-top:6px">Descuentos por categoría</h3>
+          <p class="estado" style="margin:2px 0 12px">Pon un porcentaje y se aplica a todos los productos de esa categoría (ej: Gorras 20). Déjalo vacío o en 0 para quitarlo. Si un producto tiene su propio descuento, se usa el mayor.</p>
+          <div class="dtos-cat" id="dtosCat"></div></div>
         <div class="ancho"><span style="font-size:13px;font-weight:500;color:#4b3f55">Foto de portada (círculo del inicio)</span><div class="fotos" id="fotoPortada" style="margin-top:8px"></div><span class="nota" style="font-size:12px;color:var(--gris)">Si no subes una, se muestra el logo.</span></div>
         <button class="btn btn-oro ancho" type="submit">Guardar ajustes</button>
       </form>
@@ -191,7 +197,8 @@ body{background:var(--crema)}
       <label>Categoría<select name="categoria" id="selCat"></select></label>
       <label>Orden <span class="nota">(1 sale primero)</span><input name="orden" inputmode="numeric" placeholder="999"></label>
       <label>Precio<input name="precio" inputmode="numeric" placeholder="85000"></label>
-      <label>Precio antes <span class="nota">(opcional, para ofertas)</span><input name="precioAntes" inputmode="numeric"></label>
+      <label>Descuento % <span class="nota">(opcional, ej: 20)</span><input name="descuento" inputmode="numeric" maxlength="2" placeholder="0"></label>
+      <label>Precio antes <span class="nota">(opcional, si no usas descuento %)</span><input name="precioAntes" inputmode="numeric"></label>
       <div class="ancho"><span style="font-size:13px;font-weight:500;color:#4b3f55">Tamaños o versiones <span class="nota">(opcional — si los usas, reemplazan el precio)</span></span><div id="opciones" style="margin-top:8px"></div><button type="button" class="bt" id="addOp">+ Agregar tamaño</button></div>
       <label class="ancho">Descripción<textarea name="descripcion" rows="3" maxlength="2000"></textarea></label>
       <label class="ancho">¿Qué incluye? <span class="nota">(una cosa por línea)</span><textarea name="incluye" rows="4" placeholder="Bandeja decorada&#10;Jugo natural&#10;Tarjeta con mensaje"></textarea></label>
@@ -268,7 +275,7 @@ function pintarChips() {
 }
 function filaProd(p) { return `<div class="fila-p">
     <div class="mini">${p.imagenes?.[0] ? `<img src="${esc(p.imagenes[0])}" alt="">` : arte(p.categoria)}</div>
-    <div><h3>${esc(p.nombre)}</h3><div class="meta"><span>${esc(p.categoria || "Sin categoría")}</span><span>${pesos(p.precio)}</span>
+    <div><h3>${esc(p.nombre)}</h3><div class="meta"><span>${esc(p.categoria || "Sin categoría")}</span><span>${pesos(p.precio)}</span>${dtoAdmin(p) ? `<span class="pill si">-${dtoAdmin(p)}%${p.descuento >= dtoAdmin(p) ? "" : " por categoría"}</span>` : ""}
       ${p.visible === false ? '<span class="pill no">Oculto</span>' : ""}${p.destacado ? '<span class="pill si">Favorito</span>' : ""}${p.agotado ? '<span class="pill no">Agotado</span>' : ""}</div></div>
     <div class="bts"><button class="bt" data-ed="${esc(p.id)}">Editar</button><button class="bt" data-vis="${esc(p.id)}">${p.visible === false ? "Mostrar" : "Ocultar"}</button><button class="bt rojo" data-del="${esc(p.id)}">Borrar</button></div>
   </div>`; }
@@ -329,7 +336,7 @@ function abrir(p = null) {
   const cats = [...new Set([...(ajustes?.categorias || []), ...(p?.categoria ? [p.categoria] : [])])];
   $("#selCat").innerHTML = cats.map(c => `<option>${esc(c)}</option>`).join("");
   if (p) {
-    f.nombre.value = p.nombre; f.categoria.value = p.categoria; f.precio.value = p.precio || ""; f.precioAntes.value = p.precioAntes || "";
+    f.nombre.value = p.nombre; f.categoria.value = p.categoria; f.precio.value = p.precio || ""; f.precioAntes.value = p.precioAntes || ""; f.descuento.value = p.descuento || "";
     f.descripcion.value = p.descripcion || ""; f.incluye.value = (p.incluye || []).join("\n"); f.orden.value = p.orden === 999 ? "" : p.orden;
     f.visible.checked = p.visible !== false; f.destacado.checked = !!p.destacado; f.agotado.checked = !!p.agotado;
   }
@@ -344,7 +351,7 @@ $("#formProd").onsubmit = async e => {
   e.preventDefault(); const f = e.target;
   const opciones = $$("#opciones .op-fila").map(d => ({ nombre: d.querySelector("[data-on]").value, precio: d.querySelector("[data-op]").value })).filter(o => o.nombre.trim() && o.precio);
   if (!opciones.length && !(Number(String(f.precio.value).replace(/\D/g, "")) > 0)) { $("#errProd").textContent = "Escribe el precio (o agrega tamaños con su precio)."; return; }
-  const datos = { id: editando?.id, nombre: f.nombre.value, categoria: f.categoria.value, precio: f.precio.value, precioAntes: f.precioAntes.value, descripcion: f.descripcion.value,
+  const datos = { id: editando?.id, nombre: f.nombre.value, categoria: f.categoria.value, precio: f.precio.value, precioAntes: f.precioAntes.value, descuento: f.descuento.value, descripcion: f.descripcion.value,
     incluye: f.incluye.value, opciones, imagenes: fotos, visible: f.visible.checked, destacado: f.destacado.checked, agotado: f.agotado.checked, orden: f.orden.value };
   $("#guardarProd").disabled = true;
   try { await api("/api/productos", { method: "POST", body: JSON.stringify(datos) }); $("#modalProd").classList.remove("abierto"); await cargarProductos(); aviso("Producto guardado"); }
@@ -489,9 +496,17 @@ async function cargarAjustes() {
   const f = $("#formAjustes");
   ["anuncio", "costoDomicilio", "direccion", "horario", "zonaDomicilio", "nequi", "nequiTitular", "transferencia"].forEach(k => f[k].value = ajustes[k] ?? "");
   f.categorias.value = (ajustes.categorias || []).join("\n");
+  pintarDtos();
   portada = ajustes.imagenPortada || ""; pintarPortada();
   if (productos.length) pintarLista();
 }
+function dtoAdmin(p) { return Math.max(Number(p.descuento) || 0, Number(((ajustes || {}).descuentos || {})[p.categoria]) || 0); }
+function pintarDtos() {
+  const actuales = Object.fromEntries($$("#dtosCat input").map(i => [i.dataset.cat, i.value]));
+  const cats = $("#formAjustes").categorias.value.split("\n").map(s => s.trim()).filter(Boolean);
+  $("#dtosCat").innerHTML = cats.map(c => { const v = actuales[c] ?? ((ajustes?.descuentos || {})[c] || ""); return `<label>${esc(c)}<span style="display:flex;align-items:center;gap:6px"><input data-cat="${esc(c)}" inputmode="numeric" maxlength="2" placeholder="0" value="${esc(v)}">%</span></label>`; }).join("");
+}
+$("#formAjustes").categorias.addEventListener("input", pintarDtos);
 function pintarPortada() {
   $("#fotoPortada").innerHTML = (portada ? `<div class="foto-a"><img src="${esc(portada)}" alt=""><button type="button" class="q" id="qPortada" aria-label="Quitar">×</button></div>` : "")
     + `<label class="subir">${portada ? "Cambiar" : "+ Subir foto"}<input type="file" accept="image/*" hidden id="inPortada"></label>`;
@@ -500,8 +515,9 @@ function pintarPortada() {
 }
 $("#formAjustes").onsubmit = async e => {
   e.preventDefault(); const f = e.target;
-  const datos = { anuncio: f.anuncio.value, costoDomicilio: f.costoDomicilio.value, direccion: f.direccion.value, horario: f.horario.value, zonaDomicilio: f.zonaDomicilio.value, nequi: f.nequi.value, nequiTitular: f.nequiTitular.value, transferencia: f.transferencia.value, categorias: f.categorias.value, imagenPortada: portada };
-  try { ajustes = await api("/api/ajustes", { method: "PUT", body: JSON.stringify(datos) }); aviso("Ajustes guardados"); } catch (er) { aviso(er.message); }
+  const datos = { anuncio: f.anuncio.value, costoDomicilio: f.costoDomicilio.value, direccion: f.direccion.value, horario: f.horario.value, zonaDomicilio: f.zonaDomicilio.value, nequi: f.nequi.value, nequiTitular: f.nequiTitular.value, transferencia: f.transferencia.value, categorias: f.categorias.value, imagenPortada: portada,
+    descuentos: Object.fromEntries($$("#dtosCat input").map(i => [i.dataset.cat, i.value]).filter(([, v]) => Number(v) > 0)) };
+  try { ajustes = await api("/api/ajustes", { method: "PUT", body: JSON.stringify(datos) }); aviso("Ajustes guardados"); pintarLista(); } catch (er) { aviso(er.message); }
 };
 </script>
 </body>

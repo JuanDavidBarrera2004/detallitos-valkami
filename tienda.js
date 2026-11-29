@@ -16,6 +16,7 @@ const AJUSTES_BASE = {
   nequi: "",
   nequiTitular: "",
   transferencia: "",
+  descuentos: {},
   categorias: ["Desayunos sorpresa", "Anchetas", "Arreglos y flores", "Cajas sorpresa", "Globos", "Personalizados"],
 };
 
@@ -53,6 +54,7 @@ const ARTE = {
   caja: '<svg viewBox="0 0 64 64" fill="none" stroke="#64388f" stroke-width="1.8" stroke-linejoin="round"><rect x="12" y="26" width="40" height="28" rx="2" fill="#ede0fa"/><rect x="9" y="19" width="46" height="9" rx="2" fill="#f3e6f2"/><path d="M32 19v35" stroke="#c9a45c" stroke-width="3"/><path d="M32 19s-4-9-10-7 0 7 10 7Zm0 0s4-9 10-7 0 7-10 7Z" stroke="#c9a45c" fill="#fff6d6"/></svg>',
   globos: '<svg viewBox="0 0 64 64" fill="none" stroke="#64388f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="20" rx="9" ry="11" fill="#ede0fa"/><ellipse cx="40" cy="17" rx="9" ry="11" fill="#fde4ef"/><ellipse cx="34" cy="31" rx="8" ry="10" fill="#fff6d6" stroke="#c9a45c"/><path d="M24 31c0 8 6 14 8 25M40 28c0 9-6 16-8 28M34 41l-2 15"/></svg>',
   personalizado: '<svg viewBox="0 0 64 64" fill="none" stroke="#64388f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22h28v26a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#f3e6f2"/><path d="M42 28h4a5 5 0 0 1 0 10h-4"/><path d="M28 32s-5-3-5-6.5a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1C33 29 28 32 28 32Z" fill="#fde4ef"/><path d="M48 10l1.5 4.5L54 16l-4.5 1.5L48 22l-1.5-4.5L42 16l4.5-1.5z" fill="#fff6d6" stroke="#c9a45c"/></svg>',
+  gorra: '<svg viewBox="0 0 64 64" fill="none" stroke="#64388f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 40c0-13 9-22 20-22s20 9 20 22z" fill="#ede0fa"/><path d="M32 18v22M22 22c-2 5-3 11-3 18M42 22c2 5 3 11 3 18" stroke="#b48fd0"/><path d="M12 40h40c4 0 6 2 6 4s-3 3-8 3H24" fill="#f3e6f2"/><circle cx="32" cy="17" r="2.2" fill="#fff6d6" stroke="#c9a45c"/><path d="M26 32h12" stroke="#c9a45c" stroke-width="2.4"/></svg>',
   peluche: '<svg viewBox="0 0 64 64" fill="none" stroke="#64388f" stroke-width="1.8" stroke-linejoin="round"><circle cx="20" cy="16" r="6" fill="#f3e6f2"/><circle cx="44" cy="16" r="6" fill="#f3e6f2"/><circle cx="32" cy="26" r="13" fill="#ede0fa"/><ellipse cx="32" cy="48" rx="15" ry="11" fill="#ede0fa"/><circle cx="27" cy="24" r="1.4" fill="#64388f"/><circle cx="37" cy="24" r="1.4" fill="#64388f"/><path d="M29 30c2 2 4 2 6 0"/><path d="M32 44s-5-3-5-6a2.5 2.5 0 0 1 5-1 2.5 2.5 0 0 1 5 1c0 3-5 6-5 6Z" fill="#fde4ef" stroke="#c9a45c"/></svg>',
 };
 export function arte(categoria = "") {
@@ -62,6 +64,7 @@ export function arte(categoria = "") {
   if (c.includes("flor") || c.includes("arregl") || c.includes("rosa")) return ARTE.flores;
   if (c.includes("glob")) return ARTE.globos;
   if (c.includes("peluch")) return ARTE.peluche;
+  if (c.includes("gorra") || c.includes("cachucha") || c.includes("sombrer")) return ARTE.gorra;
   if (c.includes("personal") || c.includes("taza") || c.includes("mug")) return ARTE.personalizado;
   return ARTE.caja;
 }
@@ -130,24 +133,30 @@ function verFoto(lista, i) {
   pintar(); v.classList.add("abierto"); document.body.style.overflow = "hidden";
 }
 function cerrarVisor() { $("#visor")?.classList.remove("abierto"); document.body.style.overflow = ""; }
-export const precioDe = p => (p.opciones && p.opciones.length ? Math.min(...p.opciones.map(o => Number(o.precio) || 0)) : Number(p.precio) || 0);
+export const precioBaseDe = p => (p.opciones && p.opciones.length ? Math.min(...p.opciones.map(o => Number(o.precio) || 0)) : Number(p.precio) || 0);
+// Descuento que aplica: el mayor entre el del producto y el de su categoría
+export const descuentoDe = p => Math.max(Number(p.descuento) || 0, Number(((_ajustes || {}).descuentos || {})[p.categoria]) || 0);
+export const conDescuento = (p, base) => { const d = descuentoDe(p); return d > 0 ? Math.round((base * (1 - d / 100)) / 100) * 100 : Number(base) || 0; };
+export const precioDe = p => conDescuento(p, precioBaseDe(p));
 
 // ---------- Tarjetas ----------
 export function tarjeta(p) {
   const img = (p.imagenes || [])[0];
   const agotado = p.agotado;
-  const oferta = p.precioAntes && Number(p.precioAntes) > precioDe(p);
+  const d = descuentoDe(p);
+  const antes = d > 0 ? precioBaseDe(p) : (p.precioAntes && Number(p.precioAntes) > precioDe(p) ? Number(p.precioAntes) : 0);
+  const oferta = antes > 0;
   const desde = p.opciones && p.opciones.length > 1 ? "Desde " : "";
   return `<article class="tarjeta aparece">
     <a href="/producto.html?id=${encodeURIComponent(p.id)}" class="foto" aria-label="${esc(p.nombre)}">
-      ${agotado ? '<span class="sello agotado">Agotado</span>' : oferta ? '<span class="sello oferta">Oferta</span>' : p.destacado ? '<span class="sello">Favorito</span>' : ""}
+      ${agotado ? '<span class="sello agotado">Agotado</span>' : d > 0 ? `<span class="sello oferta">-${d}%</span>` : oferta ? '<span class="sello oferta">Oferta</span>' : p.destacado ? '<span class="sello">Favorito</span>' : ""}
       ${img ? `<img src="${esc(img)}" alt="${esc(p.nombre)}" loading="lazy">` : `<div class="arte">${arte(p.categoria)}</div>`}
     </a>
     ${agotado ? "" : `<button class="agregar" data-agregar="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)} al carrito">${ICO.mas}</button>`}
     <a href="/producto.html?id=${encodeURIComponent(p.id)}" class="info">
       <span class="cat">${esc(p.categoria || "")}</span>
       <h3>${esc(p.nombre)}</h3>
-      <div class="precio"><b>${desde}${pesos(precioDe(p))}</b>${oferta ? `<s>${pesos(p.precioAntes)}</s>` : ""}</div>
+      <div class="precio"><b>${desde}${pesos(precioDe(p))}</b>${oferta ? `<s>${pesos(antes)}</s>` : ""}</div>
     </a>
   </article>`;
 }
@@ -166,7 +175,7 @@ export const Carrito = {
     const llave = p.id + (opcion ? "::" + opcion.nombre : "");
     const ya = l.find(i => i.llave === llave);
     if (ya) ya.cant += cant;
-    else l.push({ llave, id: p.id, nombre: p.nombre, opcion: opcion ? opcion.nombre : "", precio: opcion ? Number(opcion.precio) : precioDe(p), img: (p.imagenes || [])[0] || "", categoria: p.categoria || "", cant });
+    else l.push({ llave, id: p.id, nombre: p.nombre, opcion: opcion ? opcion.nombre : "", precio: opcion ? conDescuento(p, Number(opcion.precio)) : precioDe(p), img: (p.imagenes || [])[0] || "", categoria: p.categoria || "", cant });
     this.guardar(l);
   },
   cambiar(llave, d) { const l = this.leer(); const i = l.find(x => x.llave === llave); if (!i) return; i.cant += d; this.guardar(i.cant > 0 ? l : l.filter(x => x !== i)); },
