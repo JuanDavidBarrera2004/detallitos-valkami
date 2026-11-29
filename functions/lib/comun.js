@@ -38,6 +38,7 @@ export function limpiarProducto(p) {
     categoria: texto(p.categoria, 60),
     precio: opciones.length ? Math.min(...opciones.map(o => o.precio)) : numero(p.precio),
     precioAntes: numero(p.precioAntes) || 0,
+    descuento: Math.min(90, Math.max(0, Math.round(Number(p.descuento) || 0))),
     descripcion: texto(p.descripcion, 2000),
     incluye: (Array.isArray(p.incluye) ? p.incluye : String(p.incluye || "").split("\n")).map(x => texto(x, 120)).filter(Boolean).slice(0, 30),
     opciones,
@@ -60,6 +61,7 @@ export const AJUSTES_BASE = {
   nequi: "",
   nequiTitular: "",
   transferencia: "",
+  descuentos: {},
   categorias: ["Desayunos sorpresa", "Anchetas", "Arreglos y flores", "Cajas sorpresa", "Globos", "Personalizados"],
 };
 export function limpiarAjustes(a) {
@@ -75,6 +77,8 @@ export function limpiarAjustes(a) {
     nequi: texto(a.nequi, 30),
     nequiTitular: texto(a.nequiTitular, 80),
     transferencia: String(a.transferencia ?? "").replace(/\r/g, "").trim().slice(0, 600),
+    descuentos: Object.fromEntries(Object.entries(a.descuentos && typeof a.descuentos === "object" ? a.descuentos : {})
+      .map(([k, v]) => [texto(k, 60), Math.min(90, Math.max(0, Math.round(Number(v) || 0)))]).filter(([k, v]) => k && v > 0).slice(0, 30)),
     categorias: [...new Set(cats)].slice(0, 20).length ? [...new Set(cats)].slice(0, 20) : AJUSTES_BASE.categorias,
   };
 }
