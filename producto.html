@@ -53,7 +53,7 @@
 </footer>
 <script>document.getElementById("anio").textContent=new Date().getFullYear()</script>
 <script type="module">
-import { iniciar, productos, pintarRejilla, arte, pesos, esc, slug, precioDe, precioBaseDe, descuentoDe, conDescuento, Carrito, waUrl, aviso, abrirCarrito, ICO, $, $$ } from "/tienda.js";
+import { iniciar, productos, pintarRejilla, arte, pesos, esc, slug, precioDe, precioBaseDe, descuentoDe, promoDe, conDescuento, Carrito, waUrl, aviso, abrirCarrito, ICO, $, $$ } from "/tienda.js";
 const aj = await iniciar();
 const id = new URLSearchParams(location.search).get("id") || "";
 const l = await productos();
@@ -80,6 +80,7 @@ if (!p) {
       <span class="cat">${esc(p.categoria || "")}</span>
       <h1>${esc(p.nombre)}</h1>
       <div class="precio" id="precioSel">${precioHtml(op ? op.precio : precioBaseDe(p))}${oferta && !op && !dto ? `<s>${pesos(p.precioAntes)}</s>` : ""}</div>
+      ${dto && promoDe(p).hasta ? `<p class="vigencia">✦ ${esc(promoDe(p).nombre)}: válido hasta el ${new Date(promoDe(p).hasta + "T12:00").toLocaleDateString("es-CO", { day: "numeric", month: "long" })}</p>` : ""}
       ${p.descripcion ? `<p class="desc">${esc(p.descripcion)}</p>` : ""}
       ${ops.length > 1 ? `<h4>Elige el tamaño</h4><div class="chips" id="ops">${ops.map((o, i) => `<button class="chip${i ? "" : " activo"}" data-i="${i}">${esc(o.nombre)} · ${pesos(conDescuento(p, o.precio))}</button>`).join("")}</div>` : ""}
       ${(p.incluye || []).length ? `<h4>Incluye</h4><ul class="incluye">${p.incluye.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}

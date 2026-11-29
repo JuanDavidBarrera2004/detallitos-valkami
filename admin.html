@@ -100,6 +100,26 @@ body{background:var(--crema)}
 .dtos-cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .dtos-cat label{flex-direction:row!important;align-items:center;justify-content:space-between;gap:10px!important;background:var(--marfil);border:1px solid var(--linea);border-radius:12px;padding:8px 12px}
 .dtos-cat input{width:80px!important;text-align:right}
+.alcance{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.alcance label{position:relative;cursor:pointer}
+.alcance input{position:absolute;opacity:0}
+.alcance span{display:flex;flex-direction:column;gap:2px;padding:12px;border:1.5px solid var(--linea);border-radius:14px;background:var(--blanco);height:100%}
+.alcance span b{font-size:14px}.alcance span small{font-size:12px;color:var(--gris);font-weight:400}
+.alcance input:checked+span{border-color:var(--oro);background:#fffaf0;box-shadow:0 0 0 3px rgba(201,164,92,.18)}
+@media(max-width:560px){.alcance{grid-template-columns:1fr}}
+.chk-lista{display:flex;flex-wrap:wrap;gap:8px}
+.chk-lista label{flex-direction:row!important;align-items:center;gap:8px!important;padding:8px 12px;border:1px solid var(--linea);border-radius:999px;background:var(--blanco);font-weight:400!important;cursor:pointer}
+.chk-lista input{width:16px!important;height:16px;accent-color:var(--morado)}
+.dto-prods{max-height:240px;overflow:auto;border:1px solid var(--linea);border-radius:12px;background:var(--blanco)}
+.dto-prods label{flex-direction:row!important;align-items:center;gap:10px!important;padding:9px 12px;border-bottom:1px solid var(--linea);font-weight:400!important;cursor:pointer}
+.dto-prods label:last-child{border-bottom:0}
+.dto-prods input{width:16px!important;height:16px;accent-color:var(--morado)}
+.dto-prods small{color:var(--gris);margin-left:auto}
+.dto-a{background:var(--blanco);border:1px solid var(--linea);border-radius:16px;padding:16px 18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.dto-a .pct{font-family:var(--serif);font-size:34px;color:var(--ciruela);font-weight:600;min-width:84px}
+.dto-a .info{flex:1;min-width:220px;font-size:14px;display:grid;gap:3px}
+.dto-a .info b{font-size:16px}
+.est-activo{background:#e3f4e8;color:#1f6b3a}.est-programado{background:#e6ddf3;color:#4b2470}.est-terminado{background:#eee;color:#777}
 .tab .cuenta{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--oro);color:var(--noche);font-size:11px;margin-left:6px}
 .tab .cuenta:empty{display:none}
 @media(max-width:640px){.fila-p{grid-template-columns:54px 1fr}.fila-p .bts{grid-column:1/-1}.fila-p .bts .bt{flex:1}.caja-blanca{padding:20px}}
@@ -124,7 +144,7 @@ body{background:var(--crema)}
     <div style="display:flex;gap:18px"><a href="/" target="_blank">Ver tienda</a><button id="salir">Salir</button></div>
   </div></header>
   <div class="contenedor">
-    <div class="tabs"><button class="tab activo" data-tab="productos">Productos</button><button class="tab" data-tab="pedidos">Pedidos<span class="cuenta" id="cuentaNuevos"></span></button><button class="tab" data-tab="entregados">Entregados</button><button class="tab" data-tab="resenas">Reseñas<span class="cuenta" id="cuentaRes"></span></button><button class="tab" data-tab="ajustes">Ajustes de la tienda</button></div>
+    <div class="tabs"><button class="tab activo" data-tab="productos">Productos</button><button class="tab" data-tab="pedidos">Pedidos<span class="cuenta" id="cuentaNuevos"></span></button><button class="tab" data-tab="descuentos">Descuentos</button><button class="tab" data-tab="entregados">Entregados</button><button class="tab" data-tab="resenas">Reseñas<span class="cuenta" id="cuentaRes"></span></button><button class="tab" data-tab="ajustes">Ajustes de la tienda</button></div>
     <div id="alertaAlmacen" class="alerta oculto">Falta conectar el almacenamiento <b>TIENDA</b> en Cloudflare. Sin él no se pueden guardar productos.</div>
 
     <section id="tab-productos" style="padding:0">
@@ -141,6 +161,12 @@ body{background:var(--crema)}
         <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="filtroPed" class="bt"><option value="">Todos</option><option value="nuevo">Nuevos</option><option value="confirmado">Confirmados</option><option value="preparando">En preparación</option><option value="entregado">Entregados</option><option value="cancelado">Cancelados</option></select><button class="bt" id="recargarPed">Actualizar</button></div></div>
       <p class="estado" style="margin:-8px 0 16px">Aquí llegan los pedidos que los clientes envían por WhatsApp desde la página. Los nuevos pueden tardar hasta un minuto en aparecer.</p>
       <div class="lista" id="listaPed"></div>
+    </section>
+
+    <section id="tab-descuentos" class="oculto" style="padding:0">
+      <div class="panel-cab"><h2>Descuentos</h2><button class="btn btn-oro" id="nuevoDto">+ Nuevo descuento</button></div>
+      <p class="estado" style="margin:-8px 0 16px">Cada descuento se activa y se apaga solo según sus fechas. Si a un producto le aplican varios, se usa el mayor.</p>
+      <div class="lista" id="listaDto"></div>
     </section>
 
     <section id="tab-entregados" class="oculto" style="padding:0">
@@ -175,9 +201,6 @@ body{background:var(--crema)}
         <label>A nombre de (opcional)<input name="nequiTitular" maxlength="80" autocomplete="off"></label>
         <label class="ancho">Datos para transferencia<textarea name="transferencia" rows="4" maxlength="600" autocomplete="off" placeholder="Banco, tipo de cuenta, número y a nombre de quién"></textarea></label>
         <label class="ancho">Categorías (una por línea)<textarea name="categorias" rows="7"></textarea><span class="nota">Aparecen en el inicio como "ocasiones" y como filtros del catálogo. Ej: agrega "Gorras" en una línea nueva.</span></label>
-        <div class="ancho"><h3 style="font-size:24px;color:var(--ciruela);margin-top:6px">Descuentos por categoría</h3>
-          <p class="estado" style="margin:2px 0 12px">Pon un porcentaje y se aplica a todos los productos de esa categoría (ej: Gorras 20). Déjalo vacío o en 0 para quitarlo. Si un producto tiene su propio descuento, se usa el mayor.</p>
-          <div class="dtos-cat" id="dtosCat"></div></div>
         <div class="ancho"><span style="font-size:13px;font-weight:500;color:#4b3f55">Foto de portada (círculo del inicio)</span><div class="fotos" id="fotoPortada" style="margin-top:8px"></div><span class="nota" style="font-size:12px;color:var(--gris)">Si no subes una, se muestra el logo.</span></div>
         <button class="btn btn-oro ancho" type="submit">Guardar ajustes</button>
       </form>
@@ -197,8 +220,7 @@ body{background:var(--crema)}
       <label>Categoría<select name="categoria" id="selCat"></select></label>
       <label>Orden <span class="nota">(1 sale primero)</span><input name="orden" inputmode="numeric" placeholder="999"></label>
       <label>Precio<input name="precio" inputmode="numeric" placeholder="85000"></label>
-      <label>Descuento % <span class="nota">(opcional, ej: 20)</span><input name="descuento" inputmode="numeric" maxlength="2" placeholder="0"></label>
-      <label>Precio antes <span class="nota">(opcional, si no usas descuento %)</span><input name="precioAntes" inputmode="numeric"></label>
+      <label>Precio antes <span class="nota">(opcional; para descuentos usa la pestaña Descuentos)</span><input name="precioAntes" inputmode="numeric"></label>
       <div class="ancho"><span style="font-size:13px;font-weight:500;color:#4b3f55">Tamaños o versiones <span class="nota">(opcional — si los usas, reemplazan el precio)</span></span><div id="opciones" style="margin-top:8px"></div><button type="button" class="bt" id="addOp">+ Agregar tamaño</button></div>
       <label class="ancho">Descripción<textarea name="descripcion" rows="3" maxlength="2000"></textarea></label>
       <label class="ancho">¿Qué incluye? <span class="nota">(una cosa por línea)</span><textarea name="incluye" rows="4" placeholder="Bandeja decorada&#10;Jugo natural&#10;Tarjeta con mensaje"></textarea></label>
@@ -209,6 +231,31 @@ body{background:var(--crema)}
       </div>
       <p class="ancho error" id="errProd" role="alert"></p>
       <button class="btn btn-oro ancho" type="submit" id="guardarProd">Guardar producto</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="modalDto" role="dialog" aria-modal="true" aria-labelledby="tituloDto">
+  <div class="fondo" data-cerrar-dto></div>
+  <div class="caja-m" style="width:min(640px,100%)">
+    <button class="cerrar" data-cerrar-dto aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3 id="tituloDto">Nuevo descuento</h3>
+    <p class="sub">El precio con descuento se muestra en la tienda, el carrito y el pedido.</p>
+    <form class="form" id="formDto">
+      <label>Nombre<input name="nombre" maxlength="60" placeholder="Ej: Temporada navideña"></label>
+      <label>Descuento %<input name="porcentaje" inputmode="numeric" maxlength="2" required placeholder="20"></label>
+      <div class="ancho"><span style="font-size:13px;font-weight:500;color:#4b3f55">¿A qué aplica?</span>
+        <div class="alcance">
+          <label><input type="radio" name="alcance" value="general" checked><span><b>General</b><small>Toda la tienda</small></span></label>
+          <label><input type="radio" name="alcance" value="categorias"><span><b>Por secciones</b><small>Ej: Desayunos, Anchetas</small></span></label>
+          <label><input type="radio" name="alcance" value="productos"><span><b>Por productos</b><small>Uno o varios</small></span></label>
+        </div></div>
+      <div class="ancho oculto" id="dtoCats"></div>
+      <div class="ancho oculto" id="dtoProdsCaja"><input type="search" id="dtoBuscar" placeholder="Buscar producto…" style="margin-bottom:8px"><div id="dtoProds" class="dto-prods"></div></div>
+      <label>Desde<input type="date" name="desde"><span class="nota">Vacío = desde hoy</span></label>
+      <label>Hasta<input type="date" name="hasta"><span class="nota">Vacío = sin fecha de fin</span></label>
+      <p class="ancho error" id="errDto" role="alert"></p>
+      <button class="btn btn-oro ancho" type="submit">Guardar descuento</button>
     </form>
   </div>
 </div>
@@ -237,12 +284,13 @@ $("#salir").onclick = salir;
 async function entrar(d) {
   $("#acceso").classList.add("oculto"); $("#app").classList.remove("oculto");
   $("#alertaAlmacen").classList.toggle("oculto", d.almacen !== false);
-  await Promise.all([cargarProductos(), cargarAjustes(), cargarPedidos(), cargarResenas()]);
+  await Promise.all([cargarPromos(), cargarAjustes(), cargarPedidos(), cargarResenas()]);
+  await cargarProductos();
   setInterval(() => { if (CLAVE) { cargarPedidos().catch(() => {}); cargarResenas().catch(() => {}); } }, 60000);
 }
 if (CLAVE) api("/api/login", { method: "POST" }).then(entrar).catch(salir);
 
-$$(".tab").forEach(t => t.onclick = () => { $$(".tab").forEach(x => x.classList.toggle("activo", x === t)); ["productos", "pedidos", "entregados", "resenas", "ajustes"].forEach(n => $("#tab-" + n).classList.toggle("oculto", t.dataset.tab !== n)); if (t.dataset.tab === "resenas") cargarResenas(); if (t.dataset.tab === "pedidos") cargarPedidos(); if (t.dataset.tab === "entregados") cargarEntregas(); });
+$$(".tab").forEach(t => t.onclick = () => { $$(".tab").forEach(x => x.classList.toggle("activo", x === t)); ["productos", "pedidos", "descuentos", "entregados", "resenas", "ajustes"].forEach(n => $("#tab-" + n).classList.toggle("oculto", t.dataset.tab !== n)); if (t.dataset.tab === "resenas") cargarResenas(); if (t.dataset.tab === "descuentos") cargarPromos(); if (t.dataset.tab === "pedidos") cargarPedidos(); if (t.dataset.tab === "entregados") cargarEntregas(); });
 
 // ---------- Fotos: se reducen en el navegador antes de subir ----------
 async function reducir(archivo, max = 1400) {
@@ -275,7 +323,7 @@ function pintarChips() {
 }
 function filaProd(p) { return `<div class="fila-p">
     <div class="mini">${p.imagenes?.[0] ? `<img src="${esc(p.imagenes[0])}" alt="">` : arte(p.categoria)}</div>
-    <div><h3>${esc(p.nombre)}</h3><div class="meta"><span>${esc(p.categoria || "Sin categoría")}</span><span>${pesos(p.precio)}</span>${dtoAdmin(p) ? `<span class="pill si">-${dtoAdmin(p)}%${p.descuento >= dtoAdmin(p) ? "" : " por categoría"}</span>` : ""}
+    <div><h3>${esc(p.nombre)}</h3><div class="meta"><span>${esc(p.categoria || "Sin categoría")}</span><span>${pesos(p.precio)}</span>${dtoHoy(p) ? `<span class="pill si">-${dtoHoy(p)}% hoy</span>` : ""}
       ${p.visible === false ? '<span class="pill no">Oculto</span>' : ""}${p.destacado ? '<span class="pill si">Favorito</span>' : ""}${p.agotado ? '<span class="pill no">Agotado</span>' : ""}</div></div>
     <div class="bts"><button class="bt" data-ed="${esc(p.id)}">Editar</button><button class="bt" data-vis="${esc(p.id)}">${p.visible === false ? "Mostrar" : "Ocultar"}</button><button class="bt rojo" data-del="${esc(p.id)}">Borrar</button></div>
   </div>`; }
@@ -336,7 +384,7 @@ function abrir(p = null) {
   const cats = [...new Set([...(ajustes?.categorias || []), ...(p?.categoria ? [p.categoria] : [])])];
   $("#selCat").innerHTML = cats.map(c => `<option>${esc(c)}</option>`).join("");
   if (p) {
-    f.nombre.value = p.nombre; f.categoria.value = p.categoria; f.precio.value = p.precio || ""; f.precioAntes.value = p.precioAntes || ""; f.descuento.value = p.descuento || "";
+    f.nombre.value = p.nombre; f.categoria.value = p.categoria; f.precio.value = p.precio || ""; f.precioAntes.value = p.precioAntes || "";
     f.descripcion.value = p.descripcion || ""; f.incluye.value = (p.incluye || []).join("\n"); f.orden.value = p.orden === 999 ? "" : p.orden;
     f.visible.checked = p.visible !== false; f.destacado.checked = !!p.destacado; f.agotado.checked = !!p.agotado;
   }
@@ -351,7 +399,7 @@ $("#formProd").onsubmit = async e => {
   e.preventDefault(); const f = e.target;
   const opciones = $$("#opciones .op-fila").map(d => ({ nombre: d.querySelector("[data-on]").value, precio: d.querySelector("[data-op]").value })).filter(o => o.nombre.trim() && o.precio);
   if (!opciones.length && !(Number(String(f.precio.value).replace(/\D/g, "")) > 0)) { $("#errProd").textContent = "Escribe el precio (o agrega tamaños con su precio)."; return; }
-  const datos = { id: editando?.id, nombre: f.nombre.value, categoria: f.categoria.value, precio: f.precio.value, precioAntes: f.precioAntes.value, descuento: f.descuento.value, descripcion: f.descripcion.value,
+  const datos = { id: editando?.id, nombre: f.nombre.value, categoria: f.categoria.value, precio: f.precio.value, precioAntes: f.precioAntes.value, descripcion: f.descripcion.value,
     incluye: f.incluye.value, opciones, imagenes: fotos, visible: f.visible.checked, destacado: f.destacado.checked, agotado: f.agotado.checked, orden: f.orden.value };
   $("#guardarProd").disabled = true;
   try { await api("/api/productos", { method: "POST", body: JSON.stringify(datos) }); $("#modalProd").classList.remove("abierto"); await cargarProductos(); aviso("Producto guardado"); }
@@ -429,6 +477,64 @@ $("#listaPed").addEventListener("click", async e => {
   catch (er) { aviso(er.message); }
 });
 
+// ---------- Descuentos ----------
+let promos = [], editDto = null;
+const hoyCO = () => new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
+const fCorta = s => s ? new Date(s + "T12:00").toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }) : "";
+function estadoPromo(x) { const h = hoyCO(); return x.hasta && h > x.hasta ? "terminado" : x.desde && h < x.desde ? "programado" : "activo"; }
+function dtoHoy(p) { let d = 0; for (const x of promos) { if (estadoPromo(x) !== "activo") continue; if (x.alcance === "general" || (x.alcance === "categorias" && (x.categorias || []).includes(p.categoria)) || (x.alcance === "productos" && (x.productos || []).includes(p.id))) d = Math.max(d, x.porcentaje); } return d; }
+async function cargarPromos() {
+  try { promos = await api("/api/promos?todos=1"); } catch (e) { $("#listaDto").innerHTML = `<div class="vacio">${esc(e.message)}</div>`; return; }
+  pintarPromos(); if (productos.length) pintarLista();
+}
+function pintarPromos() {
+  const orden = { activo: 0, programado: 1, terminado: 2 };
+  const l = [...promos].sort((a, b) => orden[estadoPromo(a)] - orden[estadoPromo(b)]);
+  const nomEst = { activo: "Activo", programado: "Programado", terminado: "Terminado" };
+  $("#listaDto").innerHTML = l.length ? l.map(x => { const e = estadoPromo(x);
+    const aplica = x.alcance === "general" ? "Toda la tienda" : x.alcance === "categorias" ? "Secciones: " + x.categorias.join(", ") : `${x.productos.length} producto${x.productos.length > 1 ? "s" : ""}: ` + x.productos.map(id => productos.find(p => p.id === id)?.nombre || "(borrado)").slice(0, 4).join(", ") + (x.productos.length > 4 ? "…" : "");
+    const fechas = x.desde || x.hasta ? `${x.desde ? "Del " + fCorta(x.desde) : "Desde ya"} ${x.hasta ? "al " + fCorta(x.hasta) : "· sin fecha de fin"}` : "Sin fechas (siempre activo)";
+    return `<div class="dto-a"><div class="pct">-${x.porcentaje}%</div><div class="info"><b>${esc(x.nombre)} <span class="est est-${e}">${nomEst[e]}</span></b><span>${esc(aplica)}</span><span class="estado">${fechas}</span></div>
+      <div class="bts" style="display:flex;gap:6px"><button class="bt" data-ed-dto="${esc(x.id)}">Editar</button><button class="bt rojo" data-del-dto="${esc(x.id)}">Borrar</button></div></div>`; }).join("")
+    : `<div class="vacio">No hay descuentos. Pulsa <b>+ Nuevo descuento</b> para crear uno.</div>`;
+}
+function pintarAlcance() {
+  const a = $("#formDto").alcance.value;
+  $("#dtoCats").classList.toggle("oculto", a !== "categorias");
+  $("#dtoProdsCaja").classList.toggle("oculto", a !== "productos");
+}
+function pintarDtoProds() {
+  const q = norm($("#dtoBuscar").value), sel = new Set($$("#dtoProds input:checked").map(i => i.value).concat(editDto?._sel || []));
+  if (editDto) editDto._sel = [...sel];
+  $("#dtoProds").innerHTML = productos.filter(p => !q || norm(p.nombre + " " + p.categoria).includes(q)).map(p => `<label><input type="checkbox" value="${esc(p.id)}"${sel.has(p.id) ? " checked" : ""}> ${esc(p.nombre)}<small>${esc(p.categoria || "")} · ${pesos(p.precio)}</small></label>`).join("") || `<p class="estado" style="padding:12px">No hay productos con esa búsqueda.</p>`;
+}
+function abrirDto(x = null) {
+  editDto = { id: x?.id, _sel: [...(x?.productos || [])] };
+  const f = $("#formDto"); f.reset();
+  $("#tituloDto").textContent = x ? "Editar descuento" : "Nuevo descuento";
+  const cats = [...new Set([...(ajustes?.categorias || []), ...productos.map(p => p.categoria).filter(Boolean)])];
+  $("#dtoCats").innerHTML = `<div class="chk-lista">${cats.map(c => `<label><input type="checkbox" value="${esc(c)}"${(x?.categorias || []).includes(c) ? " checked" : ""}> ${esc(c)}</label>`).join("")}</div>`;
+  if (x) { f.nombre.value = x.nombre; f.porcentaje.value = x.porcentaje; f.alcance.value = x.alcance; f.desde.value = x.desde || ""; f.hasta.value = x.hasta || ""; }
+  $("#dtoBuscar").value = ""; pintarDtoProds(); pintarAlcance(); $("#errDto").textContent = "";
+  $("#modalDto").classList.add("abierto");
+}
+$("#nuevoDto").onclick = () => abrirDto();
+$$("[data-cerrar-dto]").forEach(b => b.onclick = () => $("#modalDto").classList.remove("abierto"));
+$("#formDto").addEventListener("change", e => { if (e.target.name === "alcance") pintarAlcance(); if (e.target.closest("#dtoProds")) { const s = new Set(editDto._sel); e.target.checked ? s.add(e.target.value) : s.delete(e.target.value); editDto._sel = [...s]; } });
+$("#dtoBuscar").addEventListener("input", pintarDtoProds);
+$("#formDto").onsubmit = async e => {
+  e.preventDefault(); const f = e.target;
+  const datos = { id: editDto?.id, nombre: f.nombre.value, porcentaje: f.porcentaje.value, alcance: f.alcance.value, desde: f.desde.value, hasta: f.hasta.value,
+    categorias: $$("#dtoCats input:checked").map(i => i.value), productos: editDto?._sel || [] };
+  try { await api("/api/promos", { method: "POST", body: JSON.stringify(datos) }); $("#modalDto").classList.remove("abierto"); aviso("Descuento guardado"); await cargarPromos(); }
+  catch (er) { $("#errDto").textContent = er.message; }
+};
+$("#listaDto").addEventListener("click", async e => {
+  const ed = e.target.closest("[data-ed-dto]"), d = e.target.closest("[data-del-dto]");
+  if (ed) abrirDto(promos.find(x => x.id === ed.dataset.edDto));
+  if (d && confirm("¿Borrar este descuento?")) { try { await api("/api/promos?id=" + encodeURIComponent(d.dataset.delDto), { method: "DELETE" }); aviso("Descuento borrado"); await cargarPromos(); } catch (er) { aviso(er.message); } }
+});
+
 // ---------- Entregados ----------
 let entregasL = [], entregasCargadas = false;
 async function cargarEntregas() {
@@ -496,17 +602,9 @@ async function cargarAjustes() {
   const f = $("#formAjustes");
   ["anuncio", "costoDomicilio", "direccion", "horario", "zonaDomicilio", "nequi", "nequiTitular", "transferencia"].forEach(k => f[k].value = ajustes[k] ?? "");
   f.categorias.value = (ajustes.categorias || []).join("\n");
-  pintarDtos();
   portada = ajustes.imagenPortada || ""; pintarPortada();
   if (productos.length) pintarLista();
 }
-function dtoAdmin(p) { return Math.max(Number(p.descuento) || 0, Number(((ajustes || {}).descuentos || {})[p.categoria]) || 0); }
-function pintarDtos() {
-  const actuales = Object.fromEntries($$("#dtosCat input").map(i => [i.dataset.cat, i.value]));
-  const cats = $("#formAjustes").categorias.value.split("\n").map(s => s.trim()).filter(Boolean);
-  $("#dtosCat").innerHTML = cats.map(c => { const v = actuales[c] ?? ((ajustes?.descuentos || {})[c] || ""); return `<label>${esc(c)}<span style="display:flex;align-items:center;gap:6px"><input data-cat="${esc(c)}" inputmode="numeric" maxlength="2" placeholder="0" value="${esc(v)}">%</span></label>`; }).join("");
-}
-$("#formAjustes").categorias.addEventListener("input", pintarDtos);
 function pintarPortada() {
   $("#fotoPortada").innerHTML = (portada ? `<div class="foto-a"><img src="${esc(portada)}" alt=""><button type="button" class="q" id="qPortada" aria-label="Quitar">×</button></div>` : "")
     + `<label class="subir">${portada ? "Cambiar" : "+ Subir foto"}<input type="file" accept="image/*" hidden id="inPortada"></label>`;
@@ -515,8 +613,7 @@ function pintarPortada() {
 }
 $("#formAjustes").onsubmit = async e => {
   e.preventDefault(); const f = e.target;
-  const datos = { anuncio: f.anuncio.value, costoDomicilio: f.costoDomicilio.value, direccion: f.direccion.value, horario: f.horario.value, zonaDomicilio: f.zonaDomicilio.value, nequi: f.nequi.value, nequiTitular: f.nequiTitular.value, transferencia: f.transferencia.value, categorias: f.categorias.value, imagenPortada: portada,
-    descuentos: Object.fromEntries($$("#dtosCat input").map(i => [i.dataset.cat, i.value]).filter(([, v]) => Number(v) > 0)) };
+  const datos = { anuncio: f.anuncio.value, costoDomicilio: f.costoDomicilio.value, direccion: f.direccion.value, horario: f.horario.value, zonaDomicilio: f.zonaDomicilio.value, nequi: f.nequi.value, nequiTitular: f.nequiTitular.value, transferencia: f.transferencia.value, categorias: f.categorias.value, imagenPortada: portada };
   try { ajustes = await api("/api/ajustes", { method: "PUT", body: JSON.stringify(datos) }); aviso("Ajustes guardados"); pintarLista(); } catch (er) { aviso(er.message); }
 };
 </script>

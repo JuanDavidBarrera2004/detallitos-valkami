@@ -16,8 +16,7 @@ const AJUSTES_BASE = {
   nequi: "",
   nequiTitular: "",
   transferencia: "",
-  descuentos: {},
-  categorias: ["Desayunos sorpresa", "Anchetas", "Arreglos y flores", "Cajas sorpresa", "Globos", "Personalizados"],
+  categorias: ["Desayunos sorpresa", "Anchetas", "Arreglos y flores", "Cajas sorpresa", "Globos", "Personalizados", "Gorras", "Otros"],
 };
 
 export const $ = (s, r = document) => r.querySelector(s);
@@ -89,8 +88,9 @@ async function api(ruta) {
 }
 export async function ajustes() {
   if (_ajustes) return _ajustes;
-  try { _ajustes = { ...AJUSTES_BASE, ...(await api("/api/ajustes")) }; }
-  catch { _ajustes = { ...AJUSTES_BASE }; }
+  const [a, pr] = await Promise.all([api("/api/ajustes").catch(() => null), api("/api/promos").catch(() => [])]);
+  _ajustes = { ...AJUSTES_BASE, ...(a || {}) };
+  _promos = Array.isArray(pr) ? pr : [];
   if (!Array.isArray(_ajustes.categorias) || !_ajustes.categorias.length) _ajustes.categorias = AJUSTES_BASE.categorias;
   _ajustes.costoDomicilio = Number(_ajustes.costoDomicilio ?? 3000) || 0;
   return _ajustes;
@@ -134,8 +134,19 @@ function verFoto(lista, i) {
 }
 function cerrarVisor() { $("#visor")?.classList.remove("abierto"); document.body.style.overflow = ""; }
 export const precioBaseDe = p => (p.opciones && p.opciones.length ? Math.min(...p.opciones.map(o => Number(o.precio) || 0)) : Number(p.precio) || 0);
-// Descuento que aplica: el mayor entre el del producto y el de su categoría
-export const descuentoDe = p => Math.max(Number(p.descuento) || 0, Number(((_ajustes || {}).descuentos || {})[p.categoria]) || 0);
+// Descuentos con fechas (se cargan con los ajustes). Se usa el mayor vigente hoy en Colombia.
+let _promos = [];
+export const hoyCO = () => new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
+export function promoDe(p) {
+  const hoy = hoyCO(); let mejor = null;
+  for (const x of _promos) {
+    if ((x.desde && hoy < x.desde) || (x.hasta && hoy > x.hasta)) continue;
+    const aplica = x.alcance === "general" || (x.alcance === "categorias" && (x.categorias || []).includes(p.categoria)) || (x.alcance === "productos" && (x.productos || []).includes(p.id));
+    if (aplica && (!mejor || x.porcentaje > mejor.porcentaje)) mejor = x;
+  }
+  return mejor;
+}
+export const descuentoDe = p => promoDe(p)?.porcentaje || 0;
 export const conDescuento = (p, base) => { const d = descuentoDe(p); return d > 0 ? Math.round((base * (1 - d / 100)) / 100) * 100 : Number(base) || 0; };
 export const precioDe = p => conDescuento(p, precioBaseDe(p));
 
