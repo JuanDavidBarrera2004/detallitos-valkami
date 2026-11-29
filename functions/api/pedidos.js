@@ -12,17 +12,21 @@ export async function onRequestPost({ env, request }) {
   const items = Array.isArray(d.items) ? d.items.slice(0, 40) : [];
   if (!items.length || !t(d.nombre) || !t(d.celular)) return json({ error: "Faltan datos" }, 400);
 
-  // Los precios se toman del catálogo guardado, no de lo que envía el navegador
+  // Los precios se toman del catálogo guardado (con sus descuentos), no de lo que envía el navegador
   const catalogo = await leerProductos(env);
+  const aj = { ...AJUSTES_BASE, ...((await env.TIENDA.get("ajustes", "json")) || {}) };
+  const conDescuento = (p, base) => {
+    const d = Math.max(Number(p.descuento) || 0, Number((aj.descuentos || {})[p.categoria]) || 0);
+    return d > 0 ? Math.round((base * (1 - d / 100)) / 100) * 100 : base;
+  };
   const lineas = [];
   for (const it of items) {
     const p = catalogo.find(x => x.id === it.id);
     const cant = Math.min(99, Math.max(1, Math.round(Number(it.cant) || 1)));
     const op = p && (p.opciones || []).find(o => o.nombre === it.opcion);
-    const precio = op ? op.precio : p ? p.precio : 0;
+    const precio = p ? conDescuento(p, op ? op.precio : p.precio) : 0;
     lineas.push({ id: t(it.id, 60), nombre: p ? p.nombre : t(it.nombre, 120), opcion: op ? op.nombre : "", cant, precio, subtotal: precio * cant });
   }
-  const aj = { ...AJUSTES_BASE, ...((await env.TIENDA.get("ajustes", "json")) || {}) };
   const domicilio = d.entrega === "domicilio";
   const envio = domicilio ? Number(aj.costoDomicilio) || 0 : 0;
   const subtotal = lineas.reduce((s, l) => s + l.subtotal, 0);
