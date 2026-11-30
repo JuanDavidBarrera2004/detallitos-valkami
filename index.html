@@ -17,6 +17,18 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"Detallitos Valkami","image":"https://detallitosvalkami.pages.dev/assets/logo.png","url":"https://detallitosvalkami.pages.dev/","telephone":"+573222612304","sameAs":["https://www.instagram.com/detallitosvalkami/","https://www.tiktok.com/@detallitos.valkami","https://www.facebook.com/profile.php?id=61576936597327"],"description":"Detalles, desayunos sorpresa, anchetas, arreglos y regalos personalizados con domicilio.","priceRange":"$$"}</script>
 </head>
 <body>
+<div id="precarga" aria-hidden="true">
+  <div class="pre-centro">
+    <div class="pre-aro"></div><div class="pre-aro dos"></div>
+    <img src="/assets/logo.webp" alt="" width="150" height="150">
+  </div>
+  <p class="pre-nombre">Detallitos Valkami</p>
+  <div class="pre-barra"><span></span></div>
+</div>
+<script>(function(){var h=document.documentElement,t0=Date.now(),hecho=false;h.classList.add("cargando");
+function fin(){if(hecho)return;hecho=true;var d=document.getElementById("precarga");var espera=Math.max(0,1200-(Date.now()-t0));
+setTimeout(function(){h.classList.remove("cargando");h.classList.add("listo");if(d){d.classList.add("fuera");setTimeout(function(){d.remove()},800)}},espera)}
+if(document.readyState==="complete")fin();else window.addEventListener("load",fin);setTimeout(fin,3500)})();</script>
 <div class="anuncio">Domicilio por solo $3.000 · o recoge tu detalle en la tienda</div>
 <header class="cab">
   <div class="contenedor">
@@ -33,10 +45,11 @@
 <main>
 
 <section class="hero" style="padding:0">
+  <div class="chispas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div class="contenedor">
-    <div>
+    <div class="hero-txt">
       <span class="sup" style="color:var(--oro2)">Detalles hechos a mano</span>
-      <h1>Regalos que dicen <span class="script">te quiero</span></h1>
+      <h1>Regalos que dicen <span class="script brillo">te quiero</span></h1>
       <p class="lead">Desayunos sorpresa, anchetas, flores y cajas personalizadas, preparadas con cada detalle para que ese momento especial sea inolvidable.</p>
       <div class="botones">
         <a class="btn btn-oro" href="/tienda.html">Ver detalles</a>

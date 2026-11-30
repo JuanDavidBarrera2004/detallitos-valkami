@@ -422,7 +422,72 @@ section{padding:100px 0}
 .aviso.ver{opacity:1;transform:translate(-50%,0)}
 .aviso svg{width:18px;height:18px;color:var(--oro2)}
 
+/* ===== Pantalla de entrada con el logo ===== */
+#precarga{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  background:radial-gradient(700px 500px at 50% 40%,#3d1d5c,transparent 70%),var(--noche);transition:opacity .7s ease,visibility .7s}
+#precarga.fuera{opacity:0;visibility:hidden}
+#precarga.fuera .pre-centro{transform:scale(1.25);opacity:0}
+html.cargando{overflow:hidden}
+.pre-centro{position:relative;width:170px;height:170px;display:grid;place-items:center;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .6s}
+.pre-centro img{width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 4px var(--noche),0 0 0 5px var(--oro),0 20px 60px -10px rgba(201,164,92,.5);animation:preLogo 1.1s cubic-bezier(.2,1.3,.4,1) both}
+.pre-aro{position:absolute;inset:-14px;border-radius:50%;border:2px solid transparent;border-top-color:var(--oro2);border-right-color:var(--oro);animation:gira 1.1s linear infinite}
+.pre-aro.dos{inset:-26px;border-width:1px;border-top-color:transparent;border-bottom-color:rgba(230,205,143,.5);animation-duration:1.8s;animation-direction:reverse}
+.pre-nombre{font-family:var(--script);font-size:38px;color:var(--oro2);opacity:0;animation:subir .7s .35s ease forwards}
+.pre-barra{width:140px;height:2px;border-radius:2px;background:rgba(230,205,143,.15);overflow:hidden}
+.pre-barra span{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--oro2),transparent);animation:barra 1.1s ease-in-out infinite}
+@keyframes preLogo{0%{transform:scale(.3) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes subir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes barra{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+
+/* ===== Animaciones del inicio ===== */
+.hero-txt>*{opacity:0}
+html.listo .hero-txt>*{animation:subir .9s cubic-bezier(.2,.8,.2,1) forwards}
+html.listo .hero-txt>*:nth-child(2){animation-delay:.12s}
+html.listo .hero-txt>*:nth-child(3){animation-delay:.24s}
+html.listo .hero-txt>*:nth-child(4){animation-delay:.36s}
+html.listo .hero-txt>*:nth-child(5){animation-delay:.48s}
+.hero-arte{opacity:0}
+html.listo .hero-arte{animation:entraLogo 1.1s .15s cubic-bezier(.2,1,.3,1) forwards,flotar 6s 1.3s ease-in-out infinite}
+@keyframes entraLogo{from{opacity:0;transform:scale(.85) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes flotar{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.brillo{background:linear-gradient(100deg,var(--oro3) 20%,#fff3c9 40%,var(--oro2) 55%,var(--oro3) 75%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:brilloTxt 5s linear infinite}
+@keyframes brilloTxt{to{background-position:-250% 0}}
+/* Chispas doradas que suben en la portada */
+.chispas{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.chispas span{position:absolute;bottom:-20px;width:6px;height:6px;border-radius:50%;background:var(--oro2);box-shadow:0 0 10px 2px rgba(230,205,143,.6);opacity:0;animation:chispa 9s linear infinite}
+.chispas span:nth-child(1){left:6%;animation-delay:0s}.chispas span:nth-child(2){left:14%;animation-delay:2.4s;width:4px;height:4px}
+.chispas span:nth-child(3){left:22%;animation-delay:5s}.chispas span:nth-child(4){left:31%;animation-delay:1.2s;width:3px;height:3px}
+.chispas span:nth-child(5){left:39%;animation-delay:6.5s}.chispas span:nth-child(6){left:47%;animation-delay:3.3s;width:4px;height:4px}
+.chispas span:nth-child(7){left:55%;animation-delay:7.6s}.chispas span:nth-child(8){left:62%;animation-delay:.6s;width:5px;height:5px}
+.chispas span:nth-child(9){left:70%;animation-delay:4.2s}.chispas span:nth-child(10){left:77%;animation-delay:8.2s;width:3px;height:3px}
+.chispas span:nth-child(11){left:84%;animation-delay:2s}.chispas span:nth-child(12){left:91%;animation-delay:5.8s;width:4px;height:4px}
+.chispas span:nth-child(13){left:97%;animation-delay:3.8s}.chispas span:nth-child(14){left:44%;animation-delay:9s;width:3px;height:3px}
+@keyframes chispa{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:.9}70%{opacity:.6}100%{transform:translateY(-110vh) translateX(30px) scale(1.1);opacity:0}}
+
+/* Botón dorado con destello */
+.btn-oro{position:relative;overflow:hidden}
+.btn-oro::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:destello 4.5s ease-in-out infinite}
+@keyframes destello{0%,70%{left:-60%}100%{left:130%}}
+/* Cabecera con sombra al bajar */
+.cab{transition:box-shadow .3s,background .3s}
+.cab.bajando{box-shadow:0 10px 30px -18px rgba(45,22,69,.45);background:rgba(251,247,241,.97)}
+/* Íconos de ocasiones se mueven al pasar el mouse */
+.ocasion:hover .circ svg{animation:mecer .7s ease-in-out}
+@keyframes mecer{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.06)}75%{transform:rotate(8deg) scale(1.06)}}
+/* Burbuja del carrito salta al agregar */
+.burbuja.salta{animation:salta .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes salta{0%{transform:scale(1)}40%{transform:scale(1.6)}100%{transform:scale(1)}}
+/* WhatsApp flotante late suave */
+.wa-flot::before{content:"";position:absolute;inset:0;border-radius:50%;background:#25d366;z-index:-1;animation:onda 2.8s ease-out infinite}
+@keyframes onda{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.7);opacity:0}}
+
 /* Animación de entrada */
 .aparece{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
 .aparece.visto{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.aparece{opacity:1;transform:none}.hero-arte .aro.dos{animation:none}*{transition:none!important}}
+/* Aparición escalonada en rejillas */
+:is(.rejilla,.ocasiones,.galeria,.resenas,.pasos)>.aparece:nth-child(4n+2){transition-delay:.08s}
+:is(.rejilla,.ocasiones,.galeria,.resenas,.pasos)>.aparece:nth-child(4n+3){transition-delay:.16s}
+:is(.rejilla,.ocasiones,.galeria,.resenas,.pasos)>.aparece:nth-child(4n+4){transition-delay:.24s}
+.tarjeta.aparece{transform:translateY(30px) scale(.97)}
+@media(prefers-reduced-motion:reduce){.aparece{opacity:1;transform:none}.hero-arte .aro.dos{animation:none}*{transition:none!important}
+  .chispas,.btn-oro::after,.wa-flot::before{display:none}.hero-txt>*,.hero-arte{opacity:1!important;animation:none!important}.brillo{animation:none}}

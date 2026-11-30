@@ -202,7 +202,10 @@ function costoEnvio(aj) { return entrega === "domicilio" ? aj.costoDomicilio : 0
 function pintarCarrito() {
   const aj = _ajustes || AJUSTES_BASE;
   const n = Carrito.unidades();
-  $$(".burbuja").forEach(b => { b.textContent = n || ""; b.dataset.n = n; });
+  $$(".burbuja").forEach(b => {
+    if (b.dataset.n !== undefined && Number(b.dataset.n) < n) { b.classList.remove("salta"); void b.offsetWidth; b.classList.add("salta"); }
+    b.textContent = n || ""; b.dataset.n = n;
+  });
   const cuerpo = $("#cajonCuerpo"), pie = $("#cajonPie");
   if (!cuerpo) return;
   const l = Carrito.leer();
@@ -454,6 +457,9 @@ export async function iniciar() {
   const an = $(".anuncio");
   if (an) { if (aj.anuncio) an.textContent = aj.anuncio; else an.remove(); }
   $$("[data-abrir-carrito]").forEach(b => b.onclick = abrirCarrito);
+  const cab = $(".cab");
+  const alBajar = () => cab?.classList.toggle("bajando", scrollY > 20);
+  addEventListener("scroll", alBajar, { passive: true }); alBajar();
   const menu = $(".menu");
   $(".hamb")?.addEventListener("click", () => menu.classList.toggle("abierto"));
   $$("[data-costo-dom]").forEach(e => e.textContent = pesos(aj.costoDomicilio));
